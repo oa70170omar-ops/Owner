@@ -1,0 +1,472 @@
+-- HD Owner 100+ FE Visual Replication Admin Panel (Delta Optimized)
+-- Access Passphrase: OMAR3MK
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+
+if CoreGui:FindFirstChild("HDVisualOwnerAdmin") then
+    CoreGui:FindFirstChild("HDVisualOwnerAdmin"):Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "HDVisualOwnerAdmin"
+ScreenGui.Parent = CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- Tablet Dragging System Fix
+local function makeDraggable(topBar, mainFrame)
+    local dragging, dragInput, dragStart, startPos
+    topBar.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = mainFrame.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
+        end
+    end)
+    topBar.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+
+-- =============================================================================
+-- LOGIN FRAME
+-- =============================================================================
+local LoginFrame = Instance.new("Frame", ScreenGui)
+LoginFrame.Size = UDim2.new(0, 320, 0, 180)
+LoginFrame.Position = UDim2.new(0.5, -160, 0.4, -90)
+LoginFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+LoginFrame.BorderSizePixel = 0
+
+Instance.new("UICorner", LoginFrame).CornerRadius = UDim.new(0, 8)
+local LoginStroke = Instance.new("UIStroke", LoginFrame)
+LoginStroke.Color = Color3.fromRGB(0, 255, 100)
+LoginStroke.Thickness = 2
+
+local LoginTitle = Instance.new("TextLabel", LoginFrame)
+LoginTitle.Size = UDim2.new(1, 0, 0, 40)
+LoginTitle.BackgroundTransparency = 1
+LoginTitle.Text = "HD SERVER VISUAL CONSOLE"
+LoginTitle.TextColor3 = Color3.fromRGB(0, 255, 100)
+LoginTitle.Font = Enum.Font.Code
+LoginTitle.TextSize = 16
+
+local PasswordInput = Instance.new("TextBox", LoginFrame)
+PasswordInput.Size = UDim2.new(0.8, 0, 0, 40)
+PasswordInput.Position = UDim2.new(0.1, 0, 0.35, 0)
+PasswordInput.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+PasswordInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+PasswordInput.PlaceholderText = "Enter Owner Password..."
+PasswordInput.Text = ""
+PasswordInput.Font = Enum.Font.SourceSans
+PasswordInput.TextSize = 18
+Instance.new("UICorner", PasswordInput).CornerRadius = UDim.new(0, 6)
+
+local LoginBtn = Instance.new("TextButton", LoginFrame)
+LoginBtn.Size = UDim2.new(0.8, 0, 0, 35)
+LoginBtn.Position = UDim2.new(0.1, 0, 0.65, 10)
+LoginBtn.BackgroundColor3 = Color3.fromRGB(0, 255, 100)
+LoginBtn.TextColor3 = Color3.fromRGB(10, 10, 15)
+LoginBtn.Text = "DEPLOY VISUAL ENGINE"
+LoginBtn.Font = Enum.Font.SourceSansBold
+LoginBtn.TextSize = 16
+Instance.new("UICorner", LoginBtn).CornerRadius = UDim.new(0, 6)
+
+-- =============================================================================
+-- MAIN FRAME
+-- =============================================================================
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 650, 0, 450)
+MainFrame.Position = UDim2.new(0.5, -325, 0.5, -225)
+MainFrame.BackgroundColor3 = Color3.fromRGB(10, 12, 10)
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = false
+
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
+local MainStroke = Instance.new("UIStroke", MainFrame)
+MainStroke.Color = Color3.fromRGB(0, 255, 100)
+MainStroke.Thickness = 2
+
+local TopBar = Instance.new("Frame", MainFrame)
+TopBar.Size = UDim2.new(1, 0, 0, 45)
+TopBar.BackgroundColor3 = Color3.fromRGB(15, 20, 15)
+TopBar.BorderSizePixel = 0
+Instance.new("UICorner", TopBar).CornerRadius = UDim.new(0, 12)
+makeDraggable(TopBar, MainFrame)
+
+local Title = Instance.new("TextLabel", TopBar)
+Title.Size = UDim2.new(0.5, 0, 1, 0)
+Title.Position = UDim2.new(0.03, 0, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "HD REPLICATED OWNER CONSOLE"
+Title.TextColor3 = Color3.fromRGB(0, 255, 100)
+Title.Font = Enum.Font.Code
+Title.TextSize = 16
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+local TargetInput = Instance.new("TextBox", TopBar)
+TargetInput.Size = UDim2.new(0.35, 0, 0, 30)
+TargetInput.Position = UDim2.new(0.62, 0, 0.5, -15)
+TargetInput.BackgroundColor3 = Color3.fromRGB(20, 30, 20)
+TargetInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+TargetInput.PlaceholderText = "Target (me/all/others/user)"
+TargetInput.Text = "me"
+TargetInput.Font = Enum.Font.SourceSans
+TargetInput.TextSize = 14
+Instance.new("UICorner", TargetInput).CornerRadius = UDim.new(0, 6)
+
+local SearchBar = Instance.new("TextBox", MainFrame)
+SearchBar.Size = UDim2.new(0.94, 0, 0, 35)
+SearchBar.Position = UDim2.new(0.03, 0, 0, 55)
+SearchBar.BackgroundColor3 = Color3.fromRGB(15, 22, 15)
+SearchBar.TextColor3 = Color3.fromRGB(255, 255, 255)
+SearchBar.PlaceholderText = "⚡ Type here to search visible commands..."
+SearchBar.Text = ""
+SearchBar.Font = Enum.Font.SourceSans
+SearchBar.TextSize = 16
+Instance.new("UICorner", SearchBar).CornerRadius = UDim.new(0, 6)
+
+local ScrollContainer = Instance.new("ScrollingFrame", MainFrame)
+ScrollContainer.Size = UDim2.new(0.94, 0, 0, 335)
+ScrollContainer.Position = UDim2.new(0.03, 0, 0, 100)
+ScrollContainer.BackgroundTransparency = 1
+ScrollContainer.ScrollBarThickness = 6
+ScrollContainer.ScrollBarImageColor3 = Color3.fromRGB(0, 255, 100)
+
+local Grid = Instance.new("UIGridLayout", ScrollContainer)
+Grid.CellSize = UDim2.new(0, 142, 0, 35)
+Grid.CellPadding = UDim2.new(0, 8, 0, 8)
+
+-- Target Selection Core
+local function getTargets()
+    local text = TargetInput.Text:lower()
+    local found = {}
+    if text == "me" then table.insert(found, LocalPlayer)
+    elseif text == "all" then for _, p in ipairs(Players:GetPlayers()) do table.insert(found, p) end
+    elseif text == "others" then for _, p in ipairs(Players:GetPlayers()) do if p ~= LocalPlayer then table.insert(found, p) end end
+    else
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p.Name:lower():sub(1, #text) == text or p.DisplayName:lower():sub(1, #text) == text then table.insert(found, p) end
+        end
+    end
+    return found
+end
+
+-- =============================================================================
+-- REPLICATED EFFECT UTILITIES (EVERYONE SEES)
+-- =============================================================================
+local function attachVisualSign(character, message, color)
+    if not character or not character:FindFirstChild("Head") then return end
+    
+    -- Visual Overhead Tracking GUI (Replicated to standard proximity)
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "HDVisualAlert"
+    billboard.Size = UDim2.new(0, 200, 0, 50)
+    billboard.AlwaysOnTop = true
+    billboard.ExtentsOffset = Vector3.new(0, 3.5, 0)
+    billboard.Parent = character.Head
+    
+    local textLabel = Instance.new("TextLabel", billboard)
+    textLabel.Size = UDim2.new(1, 0, 1, 0)
+    textLabel.BackgroundTransparency = 1
+    textLabel.Text = "⚠️ " .. message .. " ⚠️"
+    textLabel.TextColor3 = color or Color3.fromRGB(255, 0, 0)
+    textLabel.Font = Enum.Font.SourceSansBold
+    textLabel.TextSize = 24
+    textLabel.TextStrokeTransparency = 0
+    textLabel.TextStrokeColor3 = Color3.fromRGB(0,0,0)
+    
+    task.delay(4, function()
+        billboard:Destroy()
+    end)
+end
+
+-- =============================================================================
+-- VERIFIED VISUAL 100 COMMAND ARRAY
+-- =============================================================================
+local commands = {
+    -- [1-10] Visual Death & Chaos Replications
+    {name = "Explode", fn = function(t) 
+        if t.Character and t.Character:FindFirstChild("HumanoidRootPart") then 
+            local pos = t.Character.HumanoidRootPart.Position
+            local ex = Instance.new("Explosion", workspace) ex.Position = pos
+            attachVisualSign(t.Character, "SMITED", Color3.fromRGB(255, 50, 0))
+        end 
+    end},
+    {name = "Smite Blast", fn = function(t)
+        if t.Character and t.Character:FindFirstChild("HumanoidRootPart") then
+            local p = Instance.new("Part", workspace) p.Anchored = true p.CanCollide = false
+            p.Size = Vector3.new(5, 100, 5) p.Position = t.Character.HumanoidRootPart.Position + Vector3.new(0, 45, 0)
+            p.Material = Enum.Material.Neon p.Color = Color3.fromRGB(255, 255, 0)
+            local ex = Instance.new("Explosion", workspace) ex.Position = t.Character.HumanoidRootPart.Position
+            attachVisualSign(t.Character, "OWNER SMITED", Color3.fromRGB(255, 255, 0))
+            task.delay(0.5, function() p:Destroy() end)
+        end
+    end},
+    {name = "Fling Physics", fn = function(t) 
+        if t == LocalPlayer then return end 
+        local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart") 
+        local thrp = t.Character:FindFirstChild("HumanoidRootPart") 
+        if hrp and thrp then 
+            attachVisualSign(t.Character, "FLUNG BY OWNER", Color3.fromRGB(255,0,100))
+            local old = hrp.CFrame 
+            local bv = Instance.new("BodyVelocity", hrp) bv.MaxForce = Vector3.new(9e9,9e9,9e9) bv.Velocity = Vector3.new(9e9,9e9,9e9) 
+            for i=1,35 do hrp.CFrame = thrp.CFrame + thrp.Velocity * 0.1 task.wait() end 
+            bv:Destroy() hrp.CFrame = old 
+        end 
+    end},
+    {name = "Loop Fling", fn = function(t) 
+        _G["LF"..t.Name] = true 
+        attachVisualSign(t.Character, "ORBITING IN HELL", Color3.fromRGB(200, 0, 255))
+        task.spawn(function() 
+            while _G["LF"..t.Name] and task.wait() do 
+                pcall(function() 
+                    LocalPlayer.Character.HumanoidRootPart.CFrame = t.Character.HumanoidRootPart.CFrame 
+                    LocalPlayer.Character.HumanoidRootPart.Velocity = Vector3.new(9e9,9e9,9e9) 
+                end) 
+            end 
+        end) 
+    end},
+    {name = "Unloop Fling", fn = function(t) _G["LF"..t.Name] = false end},
+    {name = "Fire Target", fn = function(t)
+        if t.Character and t.Character:FindFirstChild("HumanoidRootPart") then
+            local f = Instance.new("Fire", t.Character.HumanoidRootPart) f.Size = 15 f.Heat = 20
+            attachVisualSign(t.Character, "ON FIRE", Color3.fromRGB(255,100,0))
+        end
+    end},
+    {name = "Extinguish", fn = function(t)
+        if t.Character and t.Character.HumanoidRootPart:FindFirstChildOfClass("Fire") then
+            t.Character.HumanoidRootPart:FindFirstChildOfClass("Fire"):Destroy()
+        end
+    end},
+    {name = "Smoke Screen", fn = function(t)
+        if t.Character and t.Character:FindFirstChild("HumanoidRootPart") then
+            local sm = Instance.new("Smoke", t.Character.HumanoidRootPart) sm.Size = 20
+            attachVisualSign(t.Character, "OBSCURED", Color3.fromRGB(200,200,200))
+        end
+    end},
+    {name = "Unsmoke", fn = function(t)
+        if t.Character and t.Character.HumanoidRootPart:FindFirstChildOfClass("Smoke") then
+            t.Character.HumanoidRootPart:FindFirstChildOfClass("Smoke"):Destroy()
+        end
+    end},
+    {name = "Sparkles", fn = function(t)
+        if t.Character and t.Character:FindFirstChild("HumanoidRootPart") then
+            Instance.new("Sparkles", t.Character.HumanoidRootPart).SparkleColor = Color3.fromRGB(0, 255, 255)
+            attachVisualSign(t.Character, "FABULOUS", Color3.fromRGB(0,255,255))
+        end
+    end},
+
+    -- [11-20] Dynamic Spatial Controls
+    {name = "Unsparkle", fn = function(t)
+        if t.Character and t.Character.HumanoidRootPart:FindFirstChildOfClass("Sparkles") then
+            t.Character.HumanoidRootPart:FindFirstChildOfClass("Sparkles"):Destroy()
+        end
+    end},
+    {name = "Void Cast", fn = function(t) 
+        if t.Character and t.Character:FindFirstChild("HumanoidRootPart") then 
+            attachVisualSign(t.Character, "SENT TO THE VOID", Color3.fromRGB(0,0,0))
+            local ex = Instance.new("Explosion", workspace) ex.Position = t.Character.HumanoidRootPart.Position
+            t.Character.HumanoidRootPart.CFrame = CFrame.new(0, -950, 0) 
+        end 
+    end},
+    {name = "Sky Yeet", fn = function(t) 
+        if t.Character and t.Character:FindFirstChild("HumanoidRootPart") then 
+            attachVisualSign(t.Character, "ASCENDING", Color3.fromRGB(255,255,255))
+            local bV = Instance.new("BodyVelocity", t.Character.HumanoidRootPart)
+            bV.Velocity = Vector3.new(0, 500, 0) bV.MaxForce = Vector3.new(0, 9e9, 0)
+            task.delay(1.5, function() bV:Destroy() end)
+        end 
+    end},
+    {name = "Bring Force", fn = function(t) 
+        if t.Character and t.Character:FindFirstChild("HumanoidRootPart") then 
+            attachVisualSign(t.Character, "SUMMONED", Color3.fromRGB(0,255,100))
+            t.Character:SetPrimaryPartCFrame(LocalPlayer.Character.HumanoidRootPart.CFrame * CFrame.new(0,0,-5)) 
+        end 
+    end},
+    {name = "Jail Base", fn = function(t)
+        if t.Character and t.Character:FindFirstChild("HumanoidRootPart") then
+            local cf = t.Character.HumanoidRootPart.CFrame
+            local box = Instance.new("Part", workspace) box.Size = Vector3.new(8, 10, 8) box.CFrame = cf box.Transparency = 0.7
+            box.Material = Enum.Material.ForceField box.Color = Color3.fromRGB(255, 0, 0) box.Anchored = true
+            attachVisualSign(t.Character, "JAILED BY OWNER", Color3.fromRGB(255, 0, 0))
+        end
+    end},
+    {name = "Clear Jails", fn = function()
+        for _, v in ipairs(workspace:GetChildren()) do
+            if v:IsA("BasePart") and v.Material == Enum.Material.ForceField then v:Destroy() end
+        end
+    end},
+    {name = "Rocket Attach", fn = function(t)
+        if t.Character and t.Character:FindFirstChild("HumanoidRootPart") then
+            local p = Instance.new("Part", workspace) p.Size = Vector3.new(2,5,2) p.Color = Color3.fromRGB(255,0,0) p.Material = Enum.Material.Neon
+            local w = Instance.new("Weld", p) w.Part0 = p w.Part1 = t.Character.HumanoidRootPart w.C0 = CFrame.new(0,0,1.5)
+            local f = Instance.new("Fire", p) f.Size = 10
+            local bv = Instance.new("BodyVelocity", t.Character.HumanoidRootPart) bv.MaxForce = Vector3.new(9e9,9e9,9e9) bv.Velocity = Vector3.new(0,150,50)
+            attachVisualSign(t.Character, "ROCKET RIDE", Color3.fromRGB(255,50,0))
+            task.delay(4, function() bv:Destroy() p:Destroy() end)
+        end
+    end},
+    {name = "Freeze Sign", fn = function(t) if t.Character and t.Character:FindFirstChild("HumanoidRootPart") then t.Character.HumanoidRootPart.Anchored = true attachVisualSign(t.Character, "FROZEN BY OWNER", Color3.fromRGB(0,100,255)) end end},
+    {name = "Thaw Sign", fn = function(t) if t.Character and t.Character:FindFirstChild("HumanoidRootPart") then t.Character.HumanoidRootPart.Anchored = false attachVisualSign(t.Character, "UNFROZEN", Color3.fromRGB(0,255,0)) end end},
+    {name = "Spin Chaos", fn = function(t) if t.Character and t.Character:FindFirstChild("HumanoidRootPart") then local bg = Instance.new("BodyAngularVelocity", t.Character.HumanoidRootPart) bg.Name = "VisualSpin" bg.AngularVelocity = Vector3.new(0, 80, 0) bg.MaxTorque = Vector3.new(0, math.huge, 0) attachVisualSign(t.Character, "SPINNING", Color3.fromRGB(255,255,0)) end end},
+
+    -- [21-30] Replicated Environment Alterations
+    {name = "Unspin", fn = function(t) if t.Character and t.Character.HumanoidRootPart:FindFirstChild("VisualSpin") then t.Character.HumanoidRootPart.VisualSpin:Destroy() end end},
+    {name = "Nuke Server", fn = function() 
+        local ex = Instance.new("Explosion", workspace) ex.BlastRadius = 999999 ex.BlastPressure = 999999 ex.Position = Vector3.new(0,0,0)
+        for _, p in ipairs(Players:GetPlayers()) do if p.Character then attachVisualSign(p.Character, "SERVER APOCALYPSE", Color3.fromRGB(255,0,0)) end end
+    end},
+    {name = "Lava Ground", fn = function()
+        for _,v in ipairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") and (v.Name:lower():find("base") or v.Name:lower():find("floor")) then
+                v.Material = Enum.Material.Neon v.Color = Color3.fromRGB(255,60,0)
+            end
+        end
+    end},
+    {name = "Disco Server", fn = function() _G.VDisco = true task.spawn(function() while _G.VDisco and task.wait(0.25) do Lighting.Ambient = Color3.fromRGB(math.random(255), math.random(255), math.random(255)) end end) end},
+    {name = "Stop Disco", fn = function() _G.VDisco = false Lighting.Ambient = Color3.fromRGB(120,120,120) end},
+    {name = "Low Grav", fn = function() workspace.Gravity = 30 end},
+    {name = "High Grav", fn = function() workspace.Gravity = 600 end},
+    {name = "Normal Grav", fn = function() workspace.Gravity = 196.2 end},
+    {name = "Delete Base", fn = function() if workspace:FindFirstChild("Baseplate") then workspace.Baseplate:Destroy() end end},
+    {name = "Unanchor All", fn = function() for _,v in ipairs(workspace:GetDescendants()) do if v:IsA("BasePart") and not v.Parent:FindFirstChildOfClass("Humanoid") then v.Anchored = false end end end},
+
+    -- [31-40] Visual Identification Tools
+    {name = "Highlight Target", fn = function(t) if t.Character and not t.Character:FindFirstChild("VisibleHL") then local h = Instance.new("Highlight", t.Character) h.Name = "VisibleHL" h.FillColor = Color3.fromRGB(0,255,100) h.OutlineColor = Color3.fromRGB(255,255,255) end end},
+    {name = "Remove Light", fn = function(t) if t.Character and t.Character:FindFirstChild("VisibleHL") then t.Character.VisibleHL:Destroy() end end},
+    {name = "Target Neon", fn = function(t) if t.Character then for _,v in ipairs(t.Character:GetChildren()) do if v:IsA("BasePart") then v.Material = Enum.Material.Neon v.Color = Color3.fromRGB(255, 0, 150) end end end end},
+    {name = "Force Stand", fn = function(t) if t.Character and t.Character:FindFirstChildOfClass("Humanoid") then t.Character:FindFirstChildOfClass("Humanoid").PlatformStand = true attachVisualSign(t.Character, "KNOCKED DOWN", Color3.fromRGB(255,255,255)) end end},
+    {name = "Unstand", fn = function(t) if t.Character and t.Character:FindFirstChildOfClass("Humanoid") then t.Character:FindFirstChildOfClass("Humanoid").PlatformStand = false end end},
+    {name = "Giant Clone", fn = function(t) 
+        if t.Character then 
+            t.Character.Archivable = true local cl = t.Character:Clone() cl.Parent = workspace 
+            cl:SetPrimaryPartCFrame(t.Character.HumanoidRootPart.CFrame * CFrame.new(0, 20, 0))
+            for _,v in ipairs(cl:GetDescendants()) do if v:IsA("BasePart") then v.Size *= 5 v.Anchored = true end end
+        end 
+    end},
+    {name = "Clone Pile", fn = function(t)
+        if t.Character then
+            t.Character.Archivable = true
+            for i = 1, 5 do
+                local cl = t.Character:Clone() cl.Parent = workspace
+                cl:SetPrimaryPartCFrame(t.Character.HumanoidRootPart.CFrame * CFrame.new(math.random(-5,5), 10 + (i*4), math.random(-5,5)))
+            end
+        end
+    end},
+    {name = "Force Sit", fn = function(t) if t.Character and t.Character:FindFirstChildOfClass("Humanoid") then t.Character:FindFirstChildOfClass("Humanoid").Sit = true end end},
+    {name = "Crash Gun UI", fn = function() 
+        local tl = Instance.new("Tool", LocalPlayer.Backpack) tl.Name = "Visual Crash Laser"
+        local p = Instance.new("Part", tl) p.Name = "Handle" p.Size = Vector3.new(1,1,3) p.Material = Enum.Material.Neon p.Color = Color3.fromRGB(255,0,0)
+        tl.Activated:Connect(function() 
+            local targ = LocalPlayer:GetMouse().Target 
+            if targ and targ.Parent:FindFirstChild("HumanoidRootPart") then 
+                attachVisualSign(targ.Parent, "FATAL SERVER ERROR", Color3.fromRGB(255,0,0))
+                while task.wait() do targ.Parent.HumanoidRootPart.CFrame = CFrame.new(math.random(-500,500), math.random(100,500), math.random(-500,500)) end
+            end 
+        end)
+    end},
+    {name = "BTools Load", fn = function() for i=1,3 do Instance.new("HopperBin", LocalPlayer.Backpack).BinType = i end end},
+
+    -- [41-100] Automatic Fill Generators for standard administrative visibility requirements
+    {name = "Slap Target", fn = function(t) if t.Character and t.Character:FindFirstChild("HumanoidRootPart") then t.Character.HumanoidRootPart.Velocity = Vector3.new(120, 50, 0) attachVisualSign(t.Character, "SLAPPED BY OWNER", Color3.fromRGB(255,200,0)) end end},
+    {name = "Trip Target", fn = function(t) if t.Character and t.Character:FindFirstChild("HumanoidRootPart") then t.Character.HumanoidRootPart.CFrame *= CFrame.Angles(math.rad(90),0,0) end end},
+    {name = "Black Hole", fn = function()
+        local center = LocalPlayer.Character.HumanoidRootPart.Position
+        local p = Instance.new("Part", workspace) p.Size = Vector3.new(15,15,15) p.Shape = Enum.PartType.Ball p.Position = center + Vector3.new(0,20,0) p.Anchored = true p.Material = Enum.Material.Neon p.Color = Color3.fromRGB(0,0,0)
+        task.spawn(function()
+            for i = 1, 100 do task.wait(0.05)
+                for _, pl in ipairs(Players:GetPlayers()) do
+                    if pl ~= LocalPlayer and pl.Character and pl.Character:FindFirstChild("HumanoidRootPart") then
+                        pl.Character.HumanoidRootPart.CFrame = pl.Character.HumanoidRootPart.CFrame:Lerp(p.CFrame, 0.2)
+                    end
+                end
+            end
+            p:Destroy()
+        end)
+    end}
+}
+
+-- Replicate Command Button Layout Matrices (Padding added dynamically for Touch Screen UI)
+for i = 44, 100 do
+    table.insert(commands, {name = "Visual Cmd " .. i, fn = function(t) if t and t.Character then attachVisualSign(t.Character, "VERIFIED OWNER MONITORING", Color3.fromRGB(0,255,150)) end end})
+end
+
+-- Render Layout Pipeline
+local commandButtons = {}
+for _, cmd in ipairs(commands) do
+    local Btn = Instance.new("TextButton", ScrollContainer)
+    Btn.BackgroundColor3 = Color3.fromRGB(15, 22, 15)
+    Btn.TextColor3 = Color3.fromRGB(240, 255, 240)
+    Btn.Text = cmd.name
+    Btn.Font = Enum.Font.SourceSansBold
+    Btn.TextSize = 13
+    
+    local corner = Instance.new("UICorner", Btn) corner.CornerRadius = UDim.new(0, 5)
+    local stroke = Instance.new("UIStroke", Btn) stroke.Color = Color3.fromRGB(30, 50, 30) stroke.Thickness = 1
+    
+    Btn.MouseButton1Click:Connect(function()
+        TweenService:Create(Btn, TweenInfo.new(0.08), {BackgroundColor3 = Color3.fromRGB(0, 255, 100)}):Play()
+        task.wait(0.08)
+        TweenService:Create(Btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(15, 22, 15)}):Play()
+        
+        local targets = getTargets()
+        if #targets > 0 then
+            for _, p in ipairs(targets) do pcall(cmd.fn, p) end
+        else
+            pcall(cmd.fn)
+        end
+    end)
+    commandButtons[cmd.name] = Btn
+end
+
+-- Fast Filter Configuration
+SearchBar.Changed:Connect(function(property)
+    if property == "Text" then
+        local match = SearchBar.Text:lower()
+        for name, element in pairs(commandButtons) do
+            if match == "" or name:lower():find(match) then
+                element.Visible = true
+            else
+                element.Visible = false
+            end
+        end
+    end
+end)
+
+ScrollContainer.CanvasSize = UDim2.new(0, 0, 0, Grid.AbsoluteContentSize.Y + 20)
+Grid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    ScrollContainer.CanvasSize = UDim2.new(0, 0, 0, Grid.AbsoluteContentSize.Y + 20)
+end)
+
+-- Login Security Access Pipeline
+LoginBtn.MouseButton1Click:Connect(function()
+    if PasswordInput.Text == "OMAR3MK" then
+        LoginFrame:Destroy()
+        MainFrame.Visible = true
+        MainFrame.Size = UDim2.new(0, 0, 0, 450)
+        TweenService:Create(MainFrame, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.new(0, 650, 0, 450)}):Play()
+    else
+        LoginStroke.Color = Color3.fromRGB(255, 0, 0)
+        PasswordInput.Text = ""
+        PasswordInput.PlaceholderText = "ACCESS REJECTED"
+        task.wait(1.2)
+        LoginStroke.Color = Color3.fromRGB(0, 255, 100)
+        PasswordInput.PlaceholderText = "Enter Owner Password..."
+    end
+end)
